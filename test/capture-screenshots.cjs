@@ -35,14 +35,6 @@ async function login(page) {
   await desktopPage.screenshot({ path: path.join(output, 'vds-dialog.png'), fullPage: true });
   await desktop.close();
 
-  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-  const mobilePage = await mobile.newPage();
-  await mobilePage.route('**/api/info', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demoInfo) }));
-  await mobilePage.route('**/api/vds', (route) => route.request().method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ servers: [] }) }) : route.continue());
-  await login(mobilePage);
-  await mobilePage.screenshot({ path: path.join(output, 'mobile.png'), fullPage: true });
-  await mobile.close();
-
   const setup = await browser.newContext({ viewport: { width: 1120, height: 900 }, deviceScaleFactor: 1 });
   const setupPage = await setup.newPage();
   await setupPage.goto(setupURL, { waitUntil: 'networkidle' });
