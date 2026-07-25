@@ -215,6 +215,7 @@ opencode-console/
 │
 ├── screenshots/
 │   ├── desktop.png             # панель управления desktop
+│   ├── login.png               # экран входа с PIN
 │   ├── setup.png               # мастер первого запуска
 │   └── vds-dialog.png          # диалог добавления VDS
 │
@@ -344,9 +345,12 @@ node web-server.cjs
 
 ![Desktop dashboard](screenshots/desktop.png)
 
+![Вход по PIN](screenshots/login.png)
+
 Дополнительные экраны:
 
 - `screenshots/desktop.png` - desktop dashboard;
+- `screenshots/login.png` - вход с заполненным PIN;
 - `screenshots/setup.png` - first-run setup;
 - `screenshots/vds-dialog.png` - secure SSH VDS onboarding.
 

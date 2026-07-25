@@ -25,6 +25,16 @@ async function login(page) {
 (async () => {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ headless: true });
+
+  const loginContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const loginPage = await loginContext.newPage();
+  await loginPage.goto(baseURL, { waitUntil: 'networkidle' });
+  await loginPage.locator('#pin-code').click();
+  await loginPage.locator('#pin-code').fill(pin);
+  await loginPage.waitForTimeout(300);
+  await loginPage.screenshot({ path: path.join(output, 'login.png'), fullPage: true });
+  await loginContext.close();
+
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
   const desktopPage = await desktop.newPage();
   await desktopPage.route('**/api/info', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demoInfo) }));
