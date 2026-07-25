@@ -28,14 +28,9 @@ async function login(page) {
 
   const loginContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const loginPage = await loginContext.newPage();
-  await loginPage.goto(baseURL, { waitUntil: 'networkidle' });
-  await loginPage.waitForTimeout(500);
-  const pinInput = loginPage.locator('#pin-code');
-  await pinInput.waitFor({ state: 'visible', timeout: 5000 });
-  await pinInput.click();
-  await pinInput.pressSequentially(pin, { delay: 80 });
-  await loginPage.waitForTimeout(400);
-  await loginPage.locator('.pin-display .filled').first().waitFor({ state: 'visible', timeout: 2000 });
+  await loginPage.route('**/api/info', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demoInfo) }));
+  await loginPage.route('**/api/vds', (route) => route.request().method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ servers: [] }) }) : route.continue());
+  await login(loginPage);
   await loginPage.screenshot({ path: path.join(output, 'login.png'), fullPage: true });
   await loginContext.close();
 
