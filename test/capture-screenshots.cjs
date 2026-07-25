@@ -26,12 +26,16 @@ async function login(page) {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ headless: true });
 
-  const loginContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const loginContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const loginPage = await loginContext.newPage();
   await loginPage.goto(baseURL, { waitUntil: 'networkidle' });
-  await loginPage.locator('#pin-code').click();
-  await loginPage.locator('#pin-code').fill(pin);
-  await loginPage.waitForTimeout(300);
+  await loginPage.waitForTimeout(500);
+  const pinInput = loginPage.locator('#pin-code');
+  await pinInput.waitFor({ state: 'visible', timeout: 5000 });
+  await pinInput.click();
+  await pinInput.pressSequentially(pin, { delay: 80 });
+  await loginPage.waitForTimeout(400);
+  await loginPage.locator('.pin-display .filled').first().waitFor({ state: 'visible', timeout: 2000 });
   await loginPage.screenshot({ path: path.join(output, 'login.png'), fullPage: true });
   await loginContext.close();
 
