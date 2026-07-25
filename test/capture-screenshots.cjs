@@ -37,9 +37,9 @@ async function login(page) {
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const mobilePage = await mobile.newPage();
-  await mobilePage.goto(baseURL, { waitUntil: 'networkidle' });
-  await mobilePage.locator('#pin-code').fill(pin);
-  await mobilePage.waitForTimeout(300);
+  await mobilePage.route('**/api/info', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demoInfo) }));
+  await mobilePage.route('**/api/vds', (route) => route.request().method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ servers: [] }) }) : route.continue());
+  await login(mobilePage);
   await mobilePage.screenshot({ path: path.join(output, 'mobile.png'), fullPage: true });
   await mobile.close();
 
