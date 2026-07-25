@@ -1,0 +1,39 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Release artifacts
+releases/
+*.tgz
+
+# Local environment and runtime state
+.env
+.env.*
+!.env.example
+.local/
+opencode-console-auth.json
+vds-store.json
+vault.key
+
+# Secrets and SSH material
+*.pem
+*.key
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+# Logs and process files
+*.log
+*.pid
+*.sock
+npm-debug.log*
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

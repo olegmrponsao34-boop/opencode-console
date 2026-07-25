@@ -1,0 +1,37 @@
+[Unit]
+Description=OpenCode Console dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/opencode-console
+EnvironmentFile=/etc/opencode-console.env
+ExecStart=/opt/opencode-console/start-dashboard.sh
+Restart=always
+RestartSec=3
+User=root
+UMask=0077
+NoNewPrivileges=true
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectProc=invisible
+StateDirectory=opencode-console
+ReadWritePaths=-/etc/opencode-console-auth.json -/var/lib/opencode-console -/root/.config/opencode -/root/.local/share/opencode -/root/.local/state/opencode
+
+[Install]
+WantedBy=multi-user.target

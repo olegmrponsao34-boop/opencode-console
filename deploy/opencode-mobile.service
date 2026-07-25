@@ -1,0 +1,19 @@
+[Unit]
+Description=OpenCode Console mobile terminal
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/opencode-console.env
+ExecStart=/opt/opencode-console/ttyd-run-mobile.sh
+Restart=always
+RestartSec=3
+User=root
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

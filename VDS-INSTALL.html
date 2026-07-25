@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Установка OpenCode Console v3 на Ubuntu, Debian и Windows Server">
+  <title>OpenCode Console v3 | Установка на VDS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090c0f;--panel:#11171b;--panel2:#151f1a;--line:#29343a;--text:#edf2f3;--muted:#99a7ad;--lime:#d5ff5f;--lime2:#9ebb48;--amber:#f7c65e;--red:#ff7c73;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 85% -10%,#263718 0,transparent 34rem),linear-gradient(180deg,#0b1013,var(--bg) 24rem);color:var(--text);font:15px/1.68 var(--sans)}a{color:var(--lime);text-decoration-thickness:1px;text-underline-offset:3px}code,pre{font-family:var(--mono)}code{color:var(--lime)}pre{overflow:auto;margin:12px 0 18px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#06090b;color:#dce7e9;white-space:pre}main{width:min(1120px,100%);margin:auto;padding:42px 22px 76px}header{padding:22px 0 38px;border-bottom:1px solid var(--line)}h1{max-width:850px;margin:12px 0 16px;font-size:clamp(34px,6vw,64px);line-height:1;letter-spacing:-.055em}h2{margin:42px 0 13px;font-size:24px;letter-spacing:-.025em}h3{margin:27px 0 8px;font-size:17px}p{max-width:850px}.lead{max-width:790px;color:#b8c4c8;font-size:18px}.eyebrow{color:var(--lime2);font:600 11px/1.4 var(--mono);letter-spacing:.16em}.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #50642c;border-radius:999px;background:#172117;padding:5px 11px;color:var(--lime);font:600 11px var(--mono)}.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}nav a{border:1px solid var(--line);border-radius:7px;background:#10161a;padding:7px 10px;color:#c6d0d3;text-decoration:none;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.card{min-height:142px;padding:18px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgba(21,31,26,.96),rgba(14,19,23,.96))}.card strong{display:block;margin-bottom:8px;font-size:16px}.card span{color:var(--muted);font-size:13px}.note,.warning{max-width:900px;margin:16px 0;padding:13px 16px;border-left:3px solid var(--lime);background:var(--panel2);color:#ced8c1}.warning{border-color:var(--amber);background:#211d13;color:#e7d8ae}.danger{border-color:var(--red);background:#241514;color:#edc3bf}.step{display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;max-width:920px;margin:18px 0}.num{display:grid;place-items:center;width:32px;height:32px;border:1px solid #52672d;border-radius:8px;background:#223119;color:var(--lime);font-weight:800}.table-wrap{overflow:auto;max-width:980px;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;background:rgba(15,21,25,.85)}th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:#bfcccf;font-size:12px;text-transform:uppercase;letter-spacing:.08em}tr:last-child td{border-bottom:0}ul,ol{max-width:900px;padding-left:22px}li{margin:6px 0}.path{display:block;max-width:900px;margin:7px 0;padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:#0d1215;color:#cbd6d8;font-family:var(--mono)}footer{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted)}@media(max-width:760px){main{padding:26px 15px 54px}.grid{grid-template-columns:1fr}.card{min-height:0}h2{margin-top:34px}.lead{font-size:16px}.step{grid-template-columns:32px minmax(0,1fr)}pre{font-size:12px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">OPENCODE CONSOLE v3</span>
+    <p class="eyebrow">RUSSIAN-FIRST DEPLOYMENT GUIDE</p>
+    <h1>Установка, auth и безопасный terminal proxy</h1>
+    <p class="lead">Полная Console на Ubuntu/Debian, dashboard-only на Windows Server, guided setup через одноразовый код, unattended PIN, SSH vault AES-256-GCM и ручное подтверждение fingerprint.</p>
+    <nav><a href="#linux">Linux install</a><a href="#https">HTTPS</a><a href="#terminal">Terminal</a><a href="#ssh">SSH VDS</a><a href="#windows">Windows</a><a href="#ops">Operations</a><a href="#tests">Tests</a></nav>
+  </header>
+
+  <section class="grid">
+    <div class="card"><strong>Один session gate</strong><span>Dashboard cookie разрешает UI, terminal HTTP и WebSocket. Отдельных Basic credentials у ttyd нет.</span></div>
+    <div class="card"><strong>Loopback terminal plane</strong><span>Desktop ttyd: 127.0.0.1:8081. Mobile ttyd: 127.0.0.1:8083. Наружу публикуется dashboard.</span></div>
+    <div class="card"><strong>Проверенный SSH</strong><span>Password/private key, manual fingerprint, Ubuntu/Debian и Windows Server detection, encrypted credential store.</span></div>
+  </section>
+
+  <h2>Поддерживаемые сценарии</h2>
+  <div class="table-wrap"><table><thead><tr><th>Платформа</th><th>Роль</th><th>Поддержка</th></tr></thead><tbody><tr><td>Ubuntu/Debian</td><td>Хост Console</td><td>Dashboard, tmux, desktop/mobile ttyd, systemd, SSH fleet backend</td></tr><tr><td>Windows Server</td><td>Хост Console</td><td>Dashboard-only Scheduled Task</td></tr><tr><td>Ubuntu/Debian</td><td>Удаленный VDS</td><td>SSH probe и metrics с Linux-хоста Console</td></tr><tr><td>Windows Server</td><td>Удаленный VDS</td><td>SSH PowerShell probe с Linux-хоста Console; desktop Windows отклоняется</td></tr></tbody></table></div>
+
+  <section id="linux">
+    <h2>1. Полная установка на Ubuntu/Debian</h2>
+    <div class="step"><div class="num">1</div><div><strong>Распакуйте release.</strong><pre>mkdir -p /opt/opencode-release
+cd /opt/opencode-release
+unzip opencode-console-v3.zip</pre></div></div>
+    <div class="step"><div class="num">2</div><div><strong>Запустите guided installer.</strong><pre>sudo bash install-vds.sh</pre><p>Installer ставит зависимости, создает private env/auth/state directories, собирает frontend, включает три systemd unit и создает tmux workspace <code>opencode</code>.</p></div></div>
+    <div class="step"><div class="num">3</div><div><strong>Завершите first run в браузере.</strong><p>Введите напечатанный setup code, задайте PIN из 4-32 цифр и повторите его. Код действует 24 часа. После успеха setup record заменяется salted <code>scrypt</code> hash PIN.</p></div></div>
+    <div class="note">Plaintext PIN не записывается в <code>/etc/opencode-console.env</code>. Auth state хранится в <code>/etc/opencode-console-auth.json</code> с mode <code>600</code>.</div>
+
+    <h3>Unattended PIN через stdin</h3>
+    <pre>sudo -v
+read -r -s PANEL_PIN
+printf '%s\n' "$PANEL_PIN" | sudo bash install-vds.sh --unattended --pin-stdin
+unset PANEL_PIN</pre>
+    <p>Для CI/secret manager поддерживается <code>OPENCODE_PIN</code> в environment процесса. Параметр <code>--pin</code> намеренно запрещен, чтобы PIN не попадал в argv.</p>
+  </section>
+
+  <section id="terminal">
+    <h2>2. Dashboard и terminal используют одну сессию</h2>
+    <div class="table-wrap"><table><thead><tr><th>Service</th><th>Listen</th><th>Роль</th></tr></thead><tbody><tr><td>opencode-dashboard</td><td>8082</td><td>UI, API, PIN auth, HTTP/WebSocket proxy</td></tr><tr><td>opencode-terminal</td><td>127.0.0.1:8081</td><td>Desktop ttyd backend</td></tr><tr><td>opencode-mobile</td><td>127.0.0.1:8083</td><td>Mobile ttyd backend</td></tr></tbody></table></div>
+    <p>После PIN login browser получает <code>HttpOnly</code>, <code>SameSite=Strict</code> cookie. Node.js проверяет ее и same-origin для <code>/terminal/</code> и <code>/mobile/</code>, затем проксирует запрос к loopback ttyd и добавляет служебный <code>X-OpenCode-Auth</code>. User cookie upstream не передается.</p>
+    <div class="warning"><strong>Не открывайте 8081/8083 и не проксируйте terminal paths прямо в ttyd.</strong> Basic Auth defaults отсутствуют; единая защита терминала находится в dashboard proxy.</div>
+    <p>Имя workspace передается как terminal argument. Wrapper подключается к существующей tmux-сессии или создает ее, поэтому terminal открывает тот же workspace, который выбран в dashboard.</p>
+  </section>
+
+  <section id="https">
+    <h2>3. HTTPS reverse proxy</h2>
+    <p>Установите Nginx/Certbot и добавьте <code>LISTEN_HOST=127.0.0.1</code> в <code>/etc/opencode-console.env</code>. Весь трафик, включая terminal WebSocket, направляйте на dashboard port 8082.</p>
+    <pre>server {
+    listen 443 ssl http2;
+    server_name console.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/console.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/console.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8082;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 1h;
+    }
+}</pre>
+    <pre>sudo nginx -t
+sudo systemctl reload nginx
+sudo systemctl restart opencode-dashboard</pre>
+    <p>Рекомендуемая внешняя поверхность: SSH, HTTP для ACME redirect и HTTPS. Installer firewall не меняет.</p>
+  </section>
+
+  <section id="ssh">
+    <h2>4. Добавление VDS по SSH</h2>
+    <div class="step"><div class="num">1</div><div><strong>Scan без credentials.</strong> Введите host/IP и port. Backend выполняет DNS lookup и <code>ssh-keyscan</code>. Private/reserved targets запрещены по умолчанию; для доверенной внутренней сети существует <code>VDS_ALLOW_PRIVATE=1</code>.</div></div>
+    <div class="step"><div class="num">2</div><div><strong>Ручное подтверждение.</strong> Сверьте <code>SHA256:...</code> fingerprint с console провайдера или другим независимым каналом и вставьте его полностью. Scan привязан к dashboard-сессии и действует 5 минут.</div></div>
+    <div class="step"><div class="num">3</div><div><strong>Authentication.</strong> Выберите SSH password или PEM private key; encrypted key может иметь passphrase. SSH использует pinned host key и <code>StrictHostKeyChecking=yes</code>.</div></div>
+    <div class="step"><div class="num">4</div><div><strong>OS detection.</strong> Read-only probe принимает Ubuntu/Debian либо Windows Server. Windows desktop не поддерживается.</div></div>
+    <div class="step"><div class="num">5</div><div><strong>Encrypted store.</strong> После успешного probe credentials сохраняются с AES-256-GCM, random IV и authenticated <code>serverId</code>.</div></div>
+    <span class="path">/var/lib/opencode-console/vds-store.json</span>
+    <span class="path">/var/lib/opencode-console/vault/vault.key</span>
+    <div class="warning danger">Для восстановления нужна согласованная пара store + vault key. Потерянный key нельзя пересоздать для старых ciphertext records.</div>
+  </section>
+
+  <section id="windows">
+    <h2>5. Windows Server: dashboard-only</h2>
+    <pre>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-windows.ps1</pre>
+    <p>Запускайте elevated Windows PowerShell. Installer проверяет Node.js, собирает frontend, создает <code>scrypt</code> auth state, закрывает ACL data-каталогов и регистрирует startup Scheduled Task.</p>
+    <p>Windows installer не ставит ttyd/tmux и не создает firewall rule. Local terminal/session actions и поддерживаемый Linux SSH fleet backend недоступны. Для полного terminal plane и управления удаленными VDS используйте Ubuntu/Debian.</p>
+  </section>
+
+  <section id="ops">
+    <h2>6. Проверка и обслуживание</h2>
+    <pre>sudo systemctl status opencode-dashboard opencode-terminal opencode-mobile
+sudo journalctl -u opencode-dashboard -n 100 --no-pager
+sudo ss -ltnp
+curl -sS http://127.0.0.1:8082/api/auth
+tmux list-sessions</pre>
+    <h3>Backup и update</h3>
+    <pre>sudo bash backup-vds.sh
+sudo bash update-vds.sh</pre>
+    <p>Backup включает application, env, auth state, OpenCode data, VDS store/vault и units; сохраняются пять последних архивов. Update сначала запускает backup, затем build и restart сервисов.</p>
+    <h3>Удаление services</h3>
+    <pre>sudo bash uninstall-vds.sh</pre>
+    <p>Project, env, auth и state/vault остаются для ручного backup/removal.</p>
+  </section>
+
+  <section id="tests">
+    <h2>7. Тесты</h2>
+    <pre>npm ci
+npm test
+npm run build</pre>
+    <p>Набор содержит 51 test: <code>scrypt</code>, CSRF/cookies/security headers, terminal proxy contracts, VDS validation, AES-256-GCM vault, Ubuntu/Windows probes и real OpenSSH integration. OpenSSH test пропускается без root/sshd.</p>
+  </section>
+
+  <h2>Скриншоты</h2>
+  <span class="path">screenshots/desktop.png</span>
+  <span class="path">screenshots/mobile.png</span>
+
+  <footer>Полная текстовая версия: <a href="VDS-INSTALL.md">VDS-INSTALL.md</a>. Security policy: <a href="SECURITY.md">SECURITY.md</a>.</footer>
+</main>
+</body>
+</html>
