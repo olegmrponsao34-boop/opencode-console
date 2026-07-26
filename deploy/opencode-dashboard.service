@@ -5,9 +5,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/opencode-console
+WorkingDirectory=/opt/oc-manager
 EnvironmentFile=/etc/opencode-console.env
-ExecStart=/opt/opencode-console/start-dashboard.sh
+ExecStart=/opt/oc-manager/start-dashboard.sh
 Restart=always
 RestartSec=3
 User=root
