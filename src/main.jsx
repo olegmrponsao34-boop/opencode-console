@@ -23,7 +23,7 @@ const api = async (path, options) => {
     const body = await response.json().catch(() => ({}));
     throw new Error({
       invalid_session_name: 'Имя: только буквы, цифры, _ и -',
-      session_exists: 'Такая сессия уже есть',
+      session_exists: 'Сессия уже запущена',
       session_not_found: 'Сессия уже закрыта',
       session_create_failed: 'Не удалось создать сессию',
       session_delete_failed: 'Не удалось удалить сессию',
@@ -171,7 +171,7 @@ function Dashboard() {
   const toast = (message) => { setNotice(message); window.setTimeout(() => setNotice(''), 2800); };
   const toggleFavorite = (session) => { const next = favorites.includes(session) ? favorites.filter((item) => item !== session) : [...favorites, session]; setFavorites(next); writeStorage(FAVORITES_KEY, next); };
   const openSession = (session, mobile = false) => { const next = [session, ...recent.filter((item) => item !== session)].slice(0, 5); setRecent(next); writeStorage(RECENT_KEY, next); window.location.href = `/terminal?${mobile ? 'mobile=1&' : ''}arg=${encodeURIComponent(session)}`; };
-  const createSession = async (eventOrName) => { if (eventOrName?.preventDefault) eventOrName.preventDefault(); const sessionName = typeof eventOrName === 'string' ? eventOrName : name.trim(); if (!sessionName) return; try { await api('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: sessionName }) }); setName(''); toast(`Сессия ${sessionName} создана`); refresh(true); } catch (e) { toast(e.message); } };
+  const createSession = async (eventOrName) => { if (eventOrName?.preventDefault) eventOrName.preventDefault(); const sessionName = typeof eventOrName === 'string' ? eventOrName : name.trim(); if (!sessionName) return; try { const result = await api('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: sessionName }) }); setName(''); if (result.exists) toast(`Сессия ${sessionName} уже запущена`); else { toast(`Сессия ${sessionName} создана`); refresh(true); } } catch (e) { toast(e.message); } };
   const deleteSession = async (session) => { if (!window.confirm(`Удалить сессию ${session}?`)) return; try { await api(`/api/sessions/${encodeURIComponent(session)}`, { method: 'DELETE' }); setFavorites(favorites.filter((item) => item !== session)); writeStorage(FAVORITES_KEY, favorites.filter((item) => item !== session)); toast('Сессия удалена'); refresh(true); } catch (e) { toast(e.message); } };
   const copyLink = async (session) => { const link = `${window.location.origin}/terminal?arg=${encodeURIComponent(session)}`; try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { toast(link); } };
   const paletteAction = (action) => { setPalette(false); if (action === 'refresh') refresh(); else if (action.startsWith('create:')) createSession(action.slice(7)); else window.location.href = action; };
