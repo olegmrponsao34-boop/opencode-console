@@ -31,7 +31,7 @@ SystemCallArchitectures=native
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 ProtectProc=invisible
 StateDirectory=opencode-console
-ReadWritePaths=-/etc/opencode-console-auth.json -/var/lib/opencode-console -/root/.config/opencode -/root/.local/share/opencode -/root/.local/state/opencode
+ReadWritePaths=-/etc/opencode-console-auth.json -/var/lib/opencode-console -/root/.config/opencode -/root/.local/share/opencode -/root/.local/state/opencode -/root/.sqz
 
 [Install]
 WantedBy=multi-user.target

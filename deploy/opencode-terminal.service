@@ -5,7 +5,7 @@ After=network.target
 [Service]
 Type=simple
 EnvironmentFile=/etc/opencode-console.env
-ExecStart=/opt/opencode-console/ttyd-run.sh
+ExecStart=/opt/oc-manager/ttyd-run.sh
 Restart=always
 RestartSec=3
 User=root
@@ -14,6 +14,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
+ReadWritePaths=-/root/.config/opencode -/root/.local/share/opencode -/root/.local/state/opencode -/root/.sqz
 
 [Install]
 WantedBy=multi-user.target
