@@ -366,3 +366,15 @@ node web-server.cjs
 ## Лицензия
 
 [MIT](LICENSE)
+
+---
+
+## 💛 Support
+
+If you find this project useful, consider supporting:
+
+```
+USDT TRC-20: TYVN7HLcb5nrLVee9k8DBMZofxJur7ZgLB
+USDT TON:    UQD4mGTxZsIWXx1bNXJ1fsyN0XKvogr34TGSxB7D4nPzOozF
+USDT ERC-20: 0xa79f0713ab132eae54002c9c34fbb837272590c0
+```
